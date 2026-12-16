@@ -1,43 +1,32 @@
-# Bibillion — Daily Bible Trivia
+# Bi-billion
 
-A static-site Bible trivia game built with vanilla HTML, CSS, and JavaScript.
+Static Bible trivia game using only vanilla HTML, CSS, and JavaScript.
 
-## Run locally
-Open `index.html` in a modern browser. For best clipboard support, serve the folder over localhost or HTTPS:
-- Python: `python3 -m http.server 8000`
-- Then visit `http://localhost:8000`
+## Run
+Open `index.html`, or serve the folder locally for reliable clipboard support:
+`python3 -m http.server 8000` then visit `http://localhost:8000`.
 
 ## Deploy
-Upload all four files to GitHub Pages, Netlify, Cloudflare Pages, or any static host.
+Upload all four source files to GitHub Pages, Netlify, Cloudflare Pages, or any static host.
 
-## Expand the question bank
-Edit `questions.js`. Add another object to the `questions` array:
+## Add prompts
+In `questions.js`, add an object to the `questions` array:
 ```js
 {
-  id: "unique-question-id",
+  id: "unique-id",
   category: "OLD TESTAMENT",
-  prompt: "Name a person from the book of Ruth.",
+  prompt: "Name a person in the book of Ruth.",
   answers: [
     { answer: "Naomi", score: 5 },
     { answer: "Boaz", score: 8 },
-    { answer: "Orpah", score: 65 }
+    { answer: "Orpah", score: 72, aliases: ["Orpha"] }
   ]
 }
 ```
-Every accepted answer needs a fixed integer rarity score from 1 to 99. Optional `aliases` can hold alternate spellings or names:
-`{ answer: "Rebekah", score: 12, aliases: ["Rebecca"] }`
+Scores are fixed rarity points from 1 to 99. `aliases` are alternate accepted spellings/names; the canonical `answer` is what the result card displays. Keep IDs unique. Daily mode deterministically selects seven prompts from this bank using the local calendar date. Practice mode randomly selects seven prompts.
 
-The game selects seven questions deterministically from the bank for each local calendar date. All players using the same bank and date get the same daily set. The current version is client-side only: scores are not stored on a server or shared between players.
+## Matching
+Exact normalized matches are tried first. Fuzzy matching allows one edit for normalized names 4–6 characters long and up to two edits for names 7+ characters long, and rejects tied fuzzy matches. Very short answers require exact matching.
 
-## Scoring
-Each round earns the accepted answer's fixed score (1–99); invalid, skipped, and timed-out answers earn 0. The maximum is 700. Final ranks are based on total score:
-- 630–700: BI-BILLION!
-- 490–629: RARE
-- 245–489: UNCOMMON
-- 0–244: COMMON
-
-## Files
-- `index.html` — page structure
-- `style.css` — visual design and responsive layout
-- `questions.js` — question bank and answer dictionary
-- `game.js` — timer, matching, scoring, daily selection, and sharing
+## Notes
+This is client-side only; no accounts or shared leaderboard. The question bank is curated and expandable, not a claim that every conceivable biblical answer is included.

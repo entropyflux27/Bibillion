@@ -1,106 +1,84 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#FAF6F0">
-  <meta name="description" content="Seven questions. Fifteen seconds each. Test your biblical knowledge with Bibillion.">
-  <title>Bibillion — Daily Bible Trivia</title>
+  <title>Bi-billion — Daily Bible Trivia</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="./" aria-label="Bibillion home">Bibillion<span>.</span></a>
-    <div class="header-right">
-      <span class="daily-label">THE DAILY CHALLENGE</span>
-      <span id="today-date" class="date-label"></span>
+<header class="topbar">
+  <a class="brand" href="./" aria-label="Bi-billion home">Bi-billion<span>.</span></a>
+  <div class="top-meta"><span>THE SCRIPTURE TRIVIA GAME</span><time id="today-date"></time></div>
+</header>
+<main class="app-shell">
+  <section id="home-screen" class="screen active">
+    <div class="eyebrow"><i></i> A DAILY TEST OF BIBLICAL KNOWLEDGE</div>
+    <h1 class="hero-title">Think beyond<br>the <em>familiar.</em></h1>
+    <p class="intro">Seven prompts. Fifteen seconds each. Common answers earn a little; obscure answers earn a lot. How deep does your Bible knowledge go?</p>
+    <div class="mode-panel">
+      <div class="mode-heading">CHOOSE YOUR MODE</div>
+      <div class="mode-options">
+        <button class="mode-option selected" data-mode="daily" type="button"><strong>Daily challenge</strong><span>Same seven prompts for everyone today.</span><i>✓</i></button>
+        <button class="mode-option" data-mode="practice" type="button"><strong>Unlimited practice</strong><span>Fresh randomized rounds, play again anytime.</span><i>✓</i></button>
+      </div>
     </div>
-  </header>
+    <div class="stats-strip"><div><strong>07</strong><span>QUESTIONS</span></div><i></i><div><strong>15s</strong><span>PER QUESTION</span></div><i></i><div><strong>700</strong><span>MAX POINTS</span></div></div>
+    <button id="start-button" class="primary-button">Begin challenge <span>→</span></button>
+    <div class="home-bottom"><span>MODERN EDITORIAL SCROLL</span><button id="mute-button" class="mute-button" type="button" aria-pressed="false">Sound: On</button></div>
+  </section>
 
-  <main class="container">
-    <section id="home-screen" class="screen active">
-      <div class="eyebrow"><i></i> YOUR DAILY SCRIPTURE CHALLENGE</div>
-      <h1 class="hero-title">How well do<br>you know the <em>Bible?</em></h1>
-      <p class="hero-description">Seven questions. Fifteen seconds each. Think beyond the obvious, find the less familiar details, and see how obscure your biblical knowledge really is.</p>
+  <section id="game-screen" class="screen" aria-live="polite">
+    <div class="game-head">
+      <div><div class="micro-label" id="mode-label">DAILY CHALLENGE</div><div class="question-count">QUESTION <b id="question-number">01</b><span> / 07</span></div></div>
+      <div class="score-box"><span>YOUR SCORE</span><strong id="live-score">000</strong></div>
+    </div>
+    <div class="question-progress"><div id="question-progress-fill"></div></div>
+    <div class="timer-row"><span>TIME REMAINING</span><strong id="timer-text">15.0</strong></div>
+    <div class="timer-track"><div id="timer-fill"></div></div>
+    <article id="question-content" class="question-content">
+      <div id="question-category" class="category"></div>
+      <h2 id="question-prompt" class="prompt"></h2>
+      <p class="prompt-note">One answer per prompt. Minor spelling mistakes may be accepted.</p>
+    </article>
+    <form id="answer-form" novalidate>
+      <label for="answer-input">YOUR ANSWER</label>
+      <div id="input-wrap" class="input-wrap"><input id="answer-input" type="text" maxlength="80" placeholder="Type an answer…" autocomplete="off" autocapitalize="words" spellcheck="false"><button id="submit-button" type="submit" aria-label="Submit answer">↗</button></div>
+      <div class="input-meta"><span id="input-message" role="status" aria-live="polite">Press Enter to submit.</span><span id="character-count">0 / 80</span></div>
+    </form>
+    <div id="round-result" class="round-result" aria-live="polite">
+      <div id="result-status" class="result-status"></div>
+      <div class="result-score"><strong id="round-score">00</strong><span>/ 99 RARITY POINTS</span></div>
+      <div id="result-tier" class="result-tier"></div>
+      <p id="result-message" class="result-message"></p>
+      <p id="correct-answer" class="correct-answer"></p>
+      <button id="next-button" class="primary-button">Next prompt <span>→</span></button>
+    </div>
+  </section>
 
-      <div class="intro-card">
-        <div class="intro-stat"><strong>07</strong><span>QUESTIONS</span></div>
-        <div class="intro-divider"></div>
-        <div class="intro-stat"><strong>15<span>s</span></strong><span>PER QUESTION</span></div>
-        <div class="intro-divider"></div>
-        <div class="intro-stat"><strong>700</strong><span>MAX POINTS</span></div>
-      </div>
-
-      <div class="daily-note"><span class="note-mark">✳</span><span><strong>One daily set.</strong> Everyone gets the same seven prompts for the date shown above.</span></div>
-      <button id="start-button" class="primary-button">Begin today's game <span>→</span></button>
-
-      <div class="how-to">
-        <div class="section-heading">HOW TO PLAY</div>
-        <div class="rule"><span class="rule-number">01</span><p>Enter one biblical answer before the 15-second timer runs out.</p></div>
-        <div class="rule"><span class="rule-number">02</span><p>Every accepted answer has a fixed rarity score from 1 to 99.</p></div>
-        <div class="rule"><span class="rule-number">03</span><p>More obscure answers earn more points. Seven rounds make 700 possible.</p></div>
-      </div>
-      <p class="home-footer">A LITTLE KNOWLEDGE. A LOT OF OBSCURITY.</p>
-    </section>
-
-    <section id="game-screen" class="screen" aria-live="polite">
-      <div class="game-top">
-        <div><span class="small-label">DAILY CHALLENGE</span><div class="question-count">QUESTION <span id="question-number">01</span> <span class="muted">/ 07</span></div></div>
-        <div class="score-display"><span class="small-label">TOTAL SCORE</span><strong id="live-score">000</strong></div>
-      </div>
-      <div class="question-progress"><div id="question-progress-fill"></div></div>
-      <div class="timer-area">
-        <div class="timer-track"><div id="timer-fill"></div></div>
-        <div class="timer-info"><span>TIME REMAINING</span><strong id="timer-text">15.0</strong></div>
-      </div>
-      <div id="question-content" class="question-content">
-        <div id="question-category" class="question-category"></div>
-        <h2 id="question-prompt" class="question-prompt"></h2>
-        <p class="question-hint">Enter one answer below. Spelling variations are accepted.</p>
-      </div>
-      <form id="answer-form" autocomplete="off">
-        <label for="answer-input">YOUR ANSWER</label>
-        <input id="answer-input" type="text" placeholder="Type your answer..." maxlength="60" spellcheck="false" autocapitalize="words" required>
-        <div class="input-footer"><span>One answer per question</span><span id="character-count">0 / 60</span></div>
-        <button id="submit-button" type="submit" class="primary-button">Submit answer <span>→</span></button>
-      </form>
-      <button id="skip-button" class="skip-button" type="button">Skip this question</button>
-
-      <div id="round-result" class="round-result">
-        <div id="result-status" class="result-status"></div>
-        <div class="result-points"><span id="round-score">00</span><span class="points-label">/ 100 POINTS</span></div>
-        <div id="result-tier" class="result-tier"></div>
-        <p id="result-message" class="result-message"></p>
-        <p id="correct-answer" class="correct-answer"></p>
-        <button id="next-button" class="primary-button">Next question <span>→</span></button>
-      </div>
-    </section>
-
-    <section id="results-screen" class="screen">
-      <div class="eyebrow"><i></i> DAILY CHALLENGE COMPLETE</div>
-      <h1 class="results-title">Your biblical<br><em>obscurity.</em></h1>
-      <div class="final-score-card" id="share-card">
-        <div class="share-card-top"><span>BIBILLION.</span><span id="share-date"></span></div>
-        <div class="final-score"><strong id="final-score">000</strong><span>/ 700</span></div>
-        <div class="final-tier" id="final-tier">COMMON</div>
-        <div class="share-divider"></div>
-        <div id="share-grid" class="share-grid"></div>
-        <div class="share-card-footer"><span>7 QUESTIONS. 1 DAILY CHALLENGE.</span><strong>BIBILLION.</strong></div>
-      </div>
-      <button id="copy-button" class="primary-button">Copy results <span>↗</span></button>
-      <p id="copy-feedback" class="copy-feedback" aria-live="polite"></p>
-      <div class="final-message"><span class="section-heading">YOUR PERFORMANCE</span><p id="final-message"></p></div>
-      <div class="review-section"><div class="section-heading">TODAY'S ANSWERS</div><div id="answer-review"></div></div>
-      <button id="play-again-button" class="secondary-button" type="button">Review today's challenge</button>
-      <p class="home-footer">SAME DAILY CHALLENGE. NEW KNOWLEDGE TOMORROW.</p>
-    </section>
-  </main>
-
-  <footer class="site-footer"><span>BIBILLION © 2026</span><span>INSPIRED BY THE WORD.</span></footer>
-  <script src="questions.js"></script>
-  <script src="game.js"></script>
+  <section id="results-screen" class="screen">
+    <div class="eyebrow"><i></i> CHALLENGE COMPLETE</div>
+    <h1 class="results-title">Your level of<br><em>obscurity.</em></h1>
+    <div class="final-card">
+      <div class="card-top"><b>BI-BILLION.</b><span id="share-date"></span></div>
+      <div class="final-score"><strong id="final-score">000</strong><span>/ 700</span></div>
+      <div id="final-tier" class="final-tier"></div>
+      <div id="share-grid" class="share-grid"></div>
+      <div class="card-bottom"><span>SEVEN PROMPTS. ONE SCORE.</span><b>BI-BILLION.</b></div>
+    </div>
+    <button id="copy-button" class="primary-button">Copy results <span>↗</span></button>
+    <p id="copy-feedback" class="copy-feedback" role="status"></p>
+    <div class="breakdown-head"><span>ROUND BREAKDOWN</span><span>YOUR ANSWER / RARITY</span></div>
+    <div id="answer-review" class="answer-review"></div>
+    <div class="practice-again"><button id="again-button" class="secondary-button">Play another round</button><button id="home-button" class="text-button">Back to start</button></div>
+  </section>
+</main>
+<footer class="site-footer"><span>BI-BILLION © 2026</span><span>KNOW THE WORD. KNOW THE DETAILS.</span></footer>
+<script src="questions.js"></script>
+<script src="game.js"></script>
 </body>
 </html>
