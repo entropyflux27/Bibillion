@@ -1,84 +1,613 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#FAF6F0">
-  <title>Bi-billion — Daily Bible Trivia</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#FAF6F0">
+<title>Bi-billion</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231E1E1E'/%3E%3Cpath d='M50 13v74M29 31h42M29 69h42' stroke='%23C59B27' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper:#FAF6F0; --parchment:#F0E8DC; --ink:#1E1E1E;
+  --gold:#C59B27; --muted:#82796E; --line:#DED4C6;
+  --red:#A63D40; --green:#456B51;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:Inter,sans-serif;min-height:100dvh;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{width:min(100%,850px);margin:auto;padding:24px min(5vw,24px) 50px}
+header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0 20px}
+.brand{font:600 34px "EB Garamond",serif;letter-spacing:-1px}
+.brand span{color:var(--gold)}
+.header-actions{display:flex;gap:8px}
+.small-btn,.secondary{
+  border:1px solid var(--line);background:transparent;color:var(--ink);
+  border-radius:8px;padding:10px 13px;font-size:12px;font-weight:700;
+}
+main{padding-top:30px}
+.eyebrow{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-weight:800}
+h1,h2,h3{font-family:"EB Garamond",serif;font-weight:500}
+h1{font-size:clamp(38px,8vw,64px);line-height:.98;margin:12px 0}
+h2{font-size:clamp(28px,6vw,40px);margin:8px 0}
+p{line-height:1.6;color:var(--muted)}
+.panel{background:#fffdf9;border:1px solid var(--line);border-radius:14px;padding:clamp(18px,4vw,30px);margin:20px 0}
+.mode-grid,.difficulty-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.choice{
+  background:var(--paper);border:1px solid var(--line);border-radius:10px;
+  padding:17px;text-align:left;transition:.18s;
+}
+.choice:hover{border-color:var(--gold);transform:translateY(-2px)}
+.choice strong{display:block;font:600 22px "EB Garamond",serif}
+.choice small{display:block;color:var(--muted);margin-top:5px;line-height:1.4}
+.primary{
+  width:100%;border:0;border-radius:9px;padding:15px 18px;
+  background:var(--ink);color:white;font-weight:800;letter-spacing:.4px;
+}
+.primary:hover{background:#38332d}
+.secondary{padding:13px 17px}
+.hidden{display:none!important}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
+.progress{height:5px;background:var(--parchment);border-radius:9px;overflow:hidden;margin:12px 0 25px}
+.progress div{height:100%;background:var(--gold);width:0%;transition:width .3s}
+.question-card{padding:clamp(22px,5vw,38px)}
+.question-title{font:500 clamp(30px,6vw,46px) "EB Garamond",serif;line-height:1.1;margin:12px 0}
+.timer{font-size:13px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+.answer-row{display:flex;gap:10px;margin-top:25px}
+.answer-row input{
+  min-width:0;flex:1;padding:15px;border:1px solid var(--line);
+  background:var(--paper);border-radius:8px;outline:none;font-size:16px;
+}
+.answer-row input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #c59b2720}
+.answer-row button{border:0;background:var(--ink);color:white;border-radius:8px;padding:0 20px;font-weight:800}
+.error{color:var(--red);font-size:13px;min-height:20px;margin-top:9px}
+.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+.stat{background:var(--parchment);border-radius:9px;padding:13px}
+.stat small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1px}
+.stat strong{display:block;font:600 27px "EB Garamond",serif;margin-top:3px}
+.reveal{border-left:3px solid var(--gold);padding:13px 16px;background:var(--parchment);border-radius:0 8px 8px 0;margin:18px 0}
+.reveal strong{color:var(--ink)}
+.reveal p{margin:5px 0}
+.answer-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.answer-chip{border:1px solid var(--line);padding:7px 10px;border-radius:30px;font-size:11px;background:#fffdf9}
+.answer-chip b{color:var(--gold);margin-left:5px}
+.score-big{font:600 clamp(55px,12vw,85px) "EB Garamond",serif;color:var(--gold)}
+.footer-note{font-size:11px;text-align:center;color:var(--muted);margin-top:35px}
+@media(max-width:520px){
+ .app{padding-top:12px}
+ .brand{font-size:29px}
+ .mode-grid,.difficulty-grid{grid-template-columns:1fr}
+ .answer-row{flex-direction:column}
+ .answer-row button{padding:15px}
+ .stats{gap:6px}
+ .stat{padding:10px}
+ .stat strong{font-size:23px}
+}
+</style>
 </head>
 <body>
-<header class="topbar">
-  <a class="brand" href="./" aria-label="Bi-billion home">Bi-billion<span>.</span></a>
-  <div class="top-meta"><span>THE SCRIPTURE TRIVIA GAME</span><time id="today-date"></time></div>
+<div class="app">
+<header>
+  <div class="brand">Bi<span>·</span>billion</div>
+  <div class="header-actions">
+    <button class="small-btn" id="soundBtn" onclick="toggleSound()">SOUND: ON</button>
+    <button class="small-btn" onclick="showHome()">HOME</button>
+  </div>
 </header>
-<main class="app-shell">
-  <section id="home-screen" class="screen active">
-    <div class="eyebrow"><i></i> A DAILY TEST OF BIBLICAL KNOWLEDGE</div>
-    <h1 class="hero-title">Think beyond<br>the <em>familiar.</em></h1>
-    <p class="intro">Seven prompts. Fifteen seconds each. Common answers earn a little; obscure answers earn a lot. How deep does your Bible knowledge go?</p>
-    <div class="mode-panel">
-      <div class="mode-heading">CHOOSE YOUR MODE</div>
-      <div class="mode-options">
-        <button class="mode-option selected" data-mode="daily" type="button"><strong>Daily challenge</strong><span>Same seven prompts for everyone today.</span><i>✓</i></button>
-        <button class="mode-option" data-mode="practice" type="button"><strong>Unlimited practice</strong><span>Fresh randomized rounds, play again anytime.</span><i>✓</i></button>
-      </div>
-    </div>
-    <div class="stats-strip"><div><strong>07</strong><span>QUESTIONS</span></div><i></i><div><strong>15s</strong><span>PER QUESTION</span></div><i></i><div><strong>700</strong><span>MAX POINTS</span></div></div>
-    <button id="start-button" class="primary-button">Begin challenge <span>→</span></button>
-    <div class="home-bottom"><span>MODERN EDITORIAL SCROLL</span><button id="mute-button" class="mute-button" type="button" aria-pressed="false">Sound: On</button></div>
-  </section>
 
-  <section id="game-screen" class="screen" aria-live="polite">
-    <div class="game-head">
-      <div><div class="micro-label" id="mode-label">DAILY CHALLENGE</div><div class="question-count">QUESTION <b id="question-number">01</b><span> / 07</span></div></div>
-      <div class="score-box"><span>YOUR SCORE</span><strong id="live-score">000</strong></div>
+<main>
+<section id="home">
+  <div class="eyebrow">A biblical knowledge challenge</div>
+  <h1>How well do<br>you know the Bible?</h1>
+  <p>Seven questions. Fifteen seconds each. Give the answers and discover how rare your biblical knowledge really is.</p>
+  <div class="panel">
+    <div class="eyebrow">Choose your game</div>
+    <div class="mode-grid">
+      <button class="choice" onclick="startGame('daily')">
+        <strong>Daily Challenge</strong><small>One shared set of seven questions each day.</small>
+      </button>
+      <button class="choice" onclick="startGame('practice')">
+        <strong>Practice</strong><small>Random questions. Play as many times as you want.</small>
+      </button>
+      <button class="choice" onclick="showCPU()">
+        <strong>Play vs CPU</strong><small>Challenge a biblical knowledge opponent.</small>
+      </button>
+      <button class="choice" onclick="showHow()">
+        <strong>How to Play</strong><small>Learn about rarity, points, and scoring.</small>
+      </button>
     </div>
-    <div class="question-progress"><div id="question-progress-fill"></div></div>
-    <div class="timer-row"><span>TIME REMAINING</span><strong id="timer-text">15.0</strong></div>
-    <div class="timer-track"><div id="timer-fill"></div></div>
-    <article id="question-content" class="question-content">
-      <div id="question-category" class="category"></div>
-      <h2 id="question-prompt" class="prompt"></h2>
-      <p class="prompt-note">One answer per prompt. Minor spelling mistakes may be accepted.</p>
-    </article>
-    <form id="answer-form" novalidate>
-      <label for="answer-input">YOUR ANSWER</label>
-      <div id="input-wrap" class="input-wrap"><input id="answer-input" type="text" maxlength="80" placeholder="Type an answer…" autocomplete="off" autocapitalize="words" spellcheck="false"><button id="submit-button" type="submit" aria-label="Submit answer">↗</button></div>
-      <div class="input-meta"><span id="input-message" role="status" aria-live="polite">Press Enter to submit.</span><span id="character-count">0 / 80</span></div>
-    </form>
-    <div id="round-result" class="round-result" aria-live="polite">
-      <div id="result-status" class="result-status"></div>
-      <div class="result-score"><strong id="round-score">00</strong><span>/ 99 RARITY POINTS</span></div>
-      <div id="result-tier" class="result-tier"></div>
-      <p id="result-message" class="result-message"></p>
-      <p id="correct-answer" class="correct-answer"></p>
-      <button id="next-button" class="primary-button">Next prompt <span>→</span></button>
-    </div>
-  </section>
+  </div>
+</section>
 
-  <section id="results-screen" class="screen">
-    <div class="eyebrow"><i></i> CHALLENGE COMPLETE</div>
-    <h1 class="results-title">Your level of<br><em>obscurity.</em></h1>
-    <div class="final-card">
-      <div class="card-top"><b>BI-BILLION.</b><span id="share-date"></span></div>
-      <div class="final-score"><strong id="final-score">000</strong><span>/ 700</span></div>
-      <div id="final-tier" class="final-tier"></div>
-      <div id="share-grid" class="share-grid"></div>
-      <div class="card-bottom"><span>SEVEN PROMPTS. ONE SCORE.</span><b>BI-BILLION.</b></div>
+<section id="cpuSetup" class="hidden">
+  <div class="eyebrow">Opponent selection</div>
+  <h1>Choose your opponent.</h1>
+  <p>Each level changes how quickly and accurately the CPU answers.</p>
+  <div class="difficulty-grid">
+    <button class="choice" onclick="startGame('cpu',0)"><strong>1. Shepherd</strong><small>Easy · A gentle opponent.</small></button>
+    <button class="choice" onclick="startGame('cpu',1)"><strong>2. Prophet</strong><small>Normal · Knows the Scriptures well.</small></button>
+    <button class="choice" onclick="startGame('cpu',2)"><strong>3. Apostle</strong><small>Hard · A serious challenge.</small></button>
+    <button class="choice" onclick="startGame('cpu',3)"><strong>4. Angel</strong><small>Impossible · Almost all-knowing.</small></button>
+  </div>
+  <button class="secondary" onclick="showHome()">Back</button>
+</section>
+
+<section id="how" class="hidden">
+  <div class="eyebrow">Rules</div><h1>How to play.</h1>
+  <div class="panel">
+    <p><b>1.</b> You have 15 seconds to answer each question.</p>
+    <p><b>2.</b> Answers are scored by rarity. The rarer the answer, the more points it earns.</p>
+    <p><b>3.</b> Spelling differences and common alternate names are recognized.</p>
+    <p><b>4.</b> After each question, the game reveals the best possible answer and the CPU's answer.</p>
+    <p><b>5.</b> An invalid answer does not use up your turn or stop the timer.</p>
+  </div>
+  <button class="secondary" onclick="showHome()">Back</button>
+</section>
+
+<section id="game" class="hidden">
+  <div class="topline">
+    <div><div class="eyebrow" id="modeLabel">PRACTICE</div><b id="roundLabel">QUESTION 1 / 7</b></div>
+    <div class="timer" id="timer">15.0 SEC</div>
+  </div>
+  <div class="progress"><div id="progress"></div></div>
+  <div class="panel question-card">
+    <div class="eyebrow" id="category">BIBLICAL PEOPLE</div>
+    <div class="question-title" id="prompt">Name a king of Israel.</div>
+    <p id="hint">Enter one answer below.</p>
+    <div class="answer-row">
+      <input id="answer" placeholder="Type your answer..." autocomplete="off">
+      <button onclick="submitAnswer()">SUBMIT</button>
     </div>
-    <button id="copy-button" class="primary-button">Copy results <span>↗</span></button>
-    <p id="copy-feedback" class="copy-feedback" role="status"></p>
-    <div class="breakdown-head"><span>ROUND BREAKDOWN</span><span>YOUR ANSWER / RARITY</span></div>
-    <div id="answer-review" class="answer-review"></div>
-    <div class="practice-again"><button id="again-button" class="secondary-button">Play another round</button><button id="home-button" class="text-button">Back to start</button></div>
-  </section>
+    <div class="error" id="error" aria-live="polite"></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><small>Your score</small><strong id="score">0</strong></div>
+    <div class="stat"><small>CPU score</small><strong id="cpuScore">0</strong></div>
+    <div class="stat"><small>Best rarity</small><strong id="bestScore">—</strong></div>
+  </div>
+</section>
+
+<section id="reveal" class="hidden">
+  <div class="eyebrow">Question complete</div>
+  <h1 id="revealTitle">The answer.</h1>
+  <div class="panel">
+    <div class="reveal">
+      <div class="eyebrow">Best possible answer</div>
+      <h2 id="bestAnswer">—</h2>
+      <p id="bestDescription">The rarest answer in this question's answer bank.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><small>Your answer</small><strong id="yourPoints">0</strong></div>
+      <div class="stat"><small>CPU answer</small><strong id="opponentPoints">0</strong></div>
+      <div class="stat"><small>Best rarity</small><strong id="maxPoints">0</strong></div>
+    </div>
+    <p id="yourAnswerText"></p>
+    <p id="cpuAnswerText"></p>
+    <div class="eyebrow">Other possible answers</div>
+    <div class="answer-list" id="answerList"></div>
+  </div>
+  <button class="primary" id="nextBtn" onclick="nextQuestion()">NEXT QUESTION</button>
+</section>
+
+<section id="results" class="hidden">
+  <div class="eyebrow">Your final result</div>
+  <h1 id="resultTitle">Well played.</h1>
+  <div class="panel">
+    <div class="score-big" id="finalScore">0</div>
+    <p>Total rarity points</p>
+    <div class="stats">
+      <div class="stat"><small>Your score</small><strong id="finalPlayer">0</strong></div>
+      <div class="stat"><small>CPU score</small><strong id="finalCPU">0</strong></div>
+      <div class="stat"><small>Questions</small><strong>7</strong></div>
+    </div>
+    <p id="winnerText"></p>
+    <div id="breakdown"></div>
+  </div>
+  <button class="primary" onclick="showHome()">PLAY AGAIN</button>
+</section>
 </main>
-<footer class="site-footer"><span>BI-BILLION © 2026</span><span>KNOW THE WORD. KNOW THE DETAILS.</span></footer>
-<script src="questions.js"></script>
-<script src="game.js"></script>
+<div class="footer-note">BI·BILLION — TEST YOUR BIBLICAL KNOWLEDGE</div>
+</div>
+
+<script>
+/* Rarity: 1 = common, 99 = exceptionally rare.
+   Aliases are accepted but the canonical answer is displayed. */
+const BANK = [
+ {category:"Kings of Israel and Judah",prompt:"Name a king of Israel or Judah.",answers:[
+  ["David",5,["King David"]],["Solomon",7,["King Solomon"]],["Saul",9,["King Saul"]],
+  ["Rehoboam",34,[]],["Jeroboam",28,["Jeroboam I"]],["Abijah",43,["Abijam"]],
+  ["Asa",19,[]],["Jehoshaphat",29,[]],["Jehoram",38,["Joram"]],
+  ["Ahaziah",49,[]],["Joash",31,["Jehoash"]],["Amaziah",46,[]],
+  ["Uzziah",22,["Azariah","King Azariah","King Uzziah"]],
+  ["Jotham",52,[]],["Ahaz",21,[]],["Hezekiah",12,[]],["Manasseh",14,[]],
+  ["Amon",63,[]],["Josiah",11,[]],["Jehoahaz",45,[]],["Jehoiakim",39,[]],
+  ["Jehoiachin",55,[]],["Zedekiah",18,[]],["Nadab",72,[]],["Baasha",66,[]],
+  ["Elah",82,[]],["Zimri",91,[]],["Omri",37,[]],["Ahab",8,[]],["Ahaziah",49,[]],
+  ["Joram",41,[]],["Jehu",13,[]],["Jehoahaz",45,[]],["Jehoash",31,[]],
+  ["Jeroboam II",27,[]],["Zechariah",48,[]],["Shallum",86,[]],["Menahem",53,[]],
+  ["Pekahiah",92,[]],["Pekah",35,[]],["Hoshea",24,[]],["Tibni",98,[]]
+ ]},
+ {category:"Miracles of Jesus",prompt:"Name a miracle performed by Jesus.",answers:[
+  ["Water into wine",4,["Turning water into wine","Turn water into wine","Changing water into wine","Water changed to wine","Wedding at Cana","Cana wedding"]],
+  ["Feeding the five thousand",5,["Feeding 5000","Loaves and fishes","Five loaves and two fish"]],
+  ["Walking on water",6,["Jesus walks on water","Walking upon the sea"]],
+  ["Calming the storm",7,["Jesus calms the storm","Stilling the storm","Calming the sea"]],
+  ["Raising Lazarus",8,["Lazarus raised from the dead","Jesus raises Lazarus"]],
+  ["Healing a blind man",10,["Healing the blind","Blind Bartimaeus","Giving sight to the blind"]],
+  ["Healing a leper",13,["Cleansing the leper","Healing a man with leprosy"]],
+  ["Healing the paralytic",16,["Healing the paralyzed man","Man lowered through the roof"]],
+  ["Raising Jairus's daughter",21,["Jairus daughter raised","Jesus raises Jairus daughter"]],
+  ["Feeding the four thousand",24,["Feeding 4000"]],
+  ["Healing the centurion's servant",32,["Centurion servant healed"]],
+  ["Coin in the fish's mouth",54,["Coin in fish mouth","Temple tax coin"]],
+  ["Miraculous catch of fish",18,["153 fish","Catching 153 fish","Miraculous catch of 153 fish"]],
+  ["Healing Malchus's ear",61,["Malchus ear healed","Healing the servant's ear"]],
+  ["Casting out Legion",26,["Gerasene demoniac","Legion of demons"]],
+  ["Withering the fig tree",37,["Cursing the fig tree"]],
+  ["Healing the woman with an issue of blood",39,["Woman with the flow of blood"]],
+  ["Healing the man with the withered hand",34,["Withered hand"]],
+  ["Healing the ten lepers",29,["Ten lepers cleansed"]],
+  ["Resurrection of Jesus",3,["Jesus rose from the dead","Jesus resurrection"]]
+ ]},
+ {category:"Biblical Places",prompt:"Name a place mentioned in the Bible.",answers:[
+  ["Jerusalem",2,["Zion","City of David"]],["Bethlehem",5,["Ephrathah","Ephrath"]],
+  ["Nazareth",6,[]],["Jericho",8,[]],["Babylon",9,["Babel"]],
+  ["Egypt",2,[]],["Canaan",5,[]],["Hebron",12,[]],["Bethel",14,[]],
+  ["Nineveh",16,[]],["Damascus",11,[]],["Antioch",21,[]],["Ephesus",19,[]],
+  ["Corinth",17,[]],["Rome",8,[]],["Athens",13,[]],["Philippi",25,[]],
+  ["Thessalonica",27,[]],["Patmos",31,[]],["Golgotha",24,["Calvary","Place of the Skull"]],
+  ["Capernaum",18,["Kfar Nahum"]],["Emmaus",33,[]],["Joppa",23,["Jaffa"]],
+  ["Shiloh",15,[]],["Sodom",9,[]],["Gomorrah",10,[]],["Ai",39,[]],
+  ["Gibeon",22,[]],["Megiddo",29,[]],["Ur",7,["Ur of the Chaldeans"]],
+  ["Haran",20,[]],["Penuel",35,["Peniel"]],["Dothan",38,[]],
+  ["Mount Carmel",12,["Carmel"]],["Mount Sinai",4,["Sinai","Horeb","Mount Horeb"]],
+  ["Mount Nebo",16,[]],["Mount of Olives",6,[]],["Gethsemane",14,[]]
+ ]},
+ {category:"Biblical Rivers and Seas",prompt:"Name a river, sea, or body of water in the Bible.",answers:[
+  ["Jordan River",2,["Jordan"]],["Red Sea",3,["Sea of Reeds"]],
+  ["Sea of Galilee",4,["Lake of Galilee","Sea of Tiberias","Lake Tiberias","Kinneret","Lake Gennesaret"]],
+  ["Dead Sea",5,["Salt Sea","Sea of the Arabah"]],
+  ["Euphrates River",7,["Euphrates"]],["Tigris River",14,["Tigris","Hiddekel"]],
+  ["Nile River",6,["Nile"]],["Jabbok River",21,["Jabbok"]],
+  ["Kidron Valley",18,["Brook Kidron","Brook of Kidron"]],
+  ["Chebar River",37,["Chebar"]],["Abana River",41,["Abana"]],
+  ["Pharpar River",55,["Pharpar"]],["Kishon River",23,["Kishon"]],
+  ["Besor Brook",63,["Brook Besor","Besor"]],["Pool of Siloam",16,["Siloam"]],
+  ["Pool of Bethesda",19,["Bethesda"]],["Gihon",17,["Gihon Spring"]]
+ ]},
+ {category:"Biblical People",prompt:"Name a person mentioned in the Bible.",answers:[
+  ["Adam",2,[]],["Eve",3,[]],["Noah",4,[]],["Abraham",3,["Abram"]],
+  ["Sarah",4,["Sarai"]],["Isaac",5,[]],["Jacob",4,["Israel"]],
+  ["Joseph",3,[]],["Moses",2,["Moshe"]],["Aaron",5,[]],["Miriam",8,[]],
+  ["Joshua",3,[]],["Caleb",8,[]],["Rahab",12,[]],["Ruth",5,[]],
+  ["Naomi",7,[]],["Boaz",9,[]],["Hannah",7,[]],["Samuel",4,[]],
+  ["Saul",3,[]],["David",2,[]],["Jonathan",6,[]],["Solomon",3,[]],
+  ["Elijah",4,["Elias"]],["Elisha",7,["Eliseus"]],["Isaiah",4,[]],
+  ["Jeremiah",5,[]],["Ezekiel",7,[]],["Daniel",3,[]],["Esther",4,[]],
+  ["Mordecai",9,[]],["Nehemiah",8,[]],["Ezra",6,[]],["Jonah",3,["Jonas"]],
+  ["Job",4,[]],["Gideon",7,["Jerubbaal"]],["Samson",5,[]],
+  ["Delilah",7,[]],["Deborah",8,[]],["Jael",18,[]],["Abigail",8,[]],
+  ["Bathsheba",8,[]],["Nathan",5,[]],["Zacchaeus",6,[]],["Lazarus",5,[]],
+  ["Martha",4,[]],["Mary Magdalene",5,["Mary of Magdala"]],
+  ["Mary",1,["Mary mother of Jesus"]],["Joseph of Arimathea",17,[]],
+  ["Nicodemus",9,[]],["Pontius Pilate",4,["Pilate"]],["Herod",3,[]],
+  ["John the Baptist",3,["John Baptist"]],["Paul",2,["Saul of Tarsus"]],
+  ["Peter",2,["Simon Peter","Cephas"]],["Priscilla",10,[]],["Aquila",12,[]],
+  ["Barnabas",5,[]],["Timothy",4,[]],["Titus",7,[]],["Philemon",13,[]],
+  ["Lydia",7,[]],["Phoebe",16,[]],["Stephen",3,[]],["Philip",3,[]],
+  ["Apollos",8,[]],["Silas",6,["Silvanus"]],["Eutychus",24,[]]
+ ]},
+ {category:"The Twelve Apostles",prompt:"Name one of the twelve apostles.",answers:[
+  ["Peter",2,["Simon Peter","Simon son of Jonah","Cephas"]],
+  ["Andrew",5,["Andrew the Apostle"]],["James son of Zebedee",12,["James the Greater"]],
+  ["John",2,["John son of Zebedee","John the Apostle"]],
+  ["Philip",4,["Philip the Apostle"]],["Bartholomew",17,["Nathanael"]],
+  ["Matthew",3,["Levi","Levi the tax collector"]],
+  ["Thomas",5,["Didymus"]],["James son of Alphaeus",18,["James the Less"]],
+  ["Thaddaeus",22,["Jude","Judas son of James","Lebbaeus"]],
+  ["Simon the Zealot",24,["Simon the Cananaean","Simon the Canaanite"]],
+  ["Judas Iscariot",4,["Judas"]]
+ ]},
+ {category:"Women of the Bible",prompt:"Name a woman mentioned in the Bible.",answers:[
+  ["Eve",2,[]],["Sarah",3,["Sarai"]],["Hagar",5,[]],["Rebekah",4,["Rebecca"]],
+  ["Leah",4,[]],["Rachel",3,[]],["Miriam",5,[]],["Deborah",7,[]],
+  ["Jael",17,[]],["Ruth",2,[]],["Naomi",4,[]],["Hannah",4,[]],
+  ["Abigail",6,[]],["Bathsheba",6,[]],["Esther",3,[]],["Vashti",11,[]],
+  ["Jezebel",4,[]],["Athaliah",14,[]],["Delilah",4,[]],["Rahab",4,[]],
+  ["Mary",1,["Mary mother of Jesus"]],["Elizabeth",3,[]],
+  ["Martha",3,[]],["Mary Magdalene",3,[]],["Priscilla",8,[]],
+  ["Lydia",5,[]],["Phoebe",13,[]],["Sapphira",9,[]],["Tabitha",8,["Dorcas"]],
+  ["Junia",18,[]],["Lois",11,[]],["Eunice",12,[]],["Damaris",15,[]]
+ ]},
+ {category:"Parables of Jesus",prompt:"Name a parable told by Jesus.",answers:[
+  ["Good Samaritan",3,["Parable of the Good Samaritan"]],
+  ["Prodigal Son",2,["Lost Son","Parable of the Prodigal Son"]],
+  ["Sower",2,["Parable of the Sower","Sower and the seed"]],
+  ["Mustard Seed",4,["Parable of the Mustard Seed"]],
+  ["Lost Sheep",3,["Parable of the Lost Sheep"]],
+  ["Lost Coin",5,["Parable of the Lost Coin"]],
+  ["Workers in the Vineyard",12,["Laborers in the Vineyard"]],
+  ["Rich Fool",8,["Parable of the Rich Fool"]],
+  ["Rich Man and Lazarus",7,[]],
+  ["Ten Virgins",4,["Wise and Foolish Virgins"]],
+  ["Talents",3,["Parable of the Talents"]],
+  ["Unforgiving Servant",9,["Unmerciful Servant"]],
+  ["Two Builders",8,["Wise and Foolish Builders","House on the Rock"]],
+  ["Hidden Treasure",11,["Treasure in a Field"]],
+  ["Pearl of Great Price",12,["Costly Pearl"]],
+  ["Persistent Widow",14,["Unjust Judge"]],
+  ["Pharisee and the Tax Collector",13,["Publican and Pharisee"]],
+  ["Barren Fig Tree",15,["Fig Tree Parable"]],
+  ["Great Banquet",11,["Wedding Feast"]],
+  ["Vineyard Tenants",13,["Wicked Tenants"]]
+ ]},
+ {category:"Books of the Bible",prompt:"Name a book of the Bible.",answers:[
+  ...["Genesis","Exodus","Leviticus","Numbers","Deuteronomy","Joshua","Judges","Ruth","1 Samuel","2 Samuel","1 Kings","2 Kings","1 Chronicles","2 Chronicles","Ezra","Nehemiah","Esther","Job","Psalms","Proverbs","Ecclesiastes","Song of Solomon","Isaiah","Jeremiah","Lamentations","Ezekiel","Daniel","Hosea","Joel","Amos","Obadiah","Jonah","Micah","Nahum","Habakkuk","Zephaniah","Haggai","Zechariah","Malachi","Matthew","Mark","Luke","John","Acts","Romans","1 Corinthians","2 Corinthians","Galatians","Ephesians","Philippians","Colossians","1 Thessalonians","2 Thessalonians","1 Timothy","2 Timothy","Titus","Philemon","Hebrews","James","1 Peter","2 Peter","1 John","2 John","3 John","Jude","Revelation"].map((x,i)=>[x,Math.min(30,2+i%13),[]])
+ ]},
+ {category:"The Ten Commandments",prompt:"Name one of the Ten Commandments.",answers:[
+  ["Do not murder",2,["Thou shalt not kill","You shall not murder"]],
+  ["Do not steal",2,["Thou shalt not steal"]],
+  ["Do not commit adultery",3,["Thou shalt not commit adultery"]],
+  ["Do not bear false witness",5,["Do not lie","Thou shalt not bear false witness"]],
+  ["Honor your father and mother",2,["Honor thy father and mother"]],
+  ["Do not covet",4,["Thou shalt not covet"]],
+  ["Have no other gods",2,["No other gods before me"]],
+  ["Do not make idols",3,["No graven images"]],
+  ["Do not take the Lord's name in vain",4,["Do not misuse God's name"]],
+  ["Remember the Sabbath",3,["Keep the Sabbath holy"]]
+ ]},
+ {category:"Biblical Objects",prompt:"Name an object or item mentioned in the Bible.",answers:[
+  ["Ark of the Covenant",3,["The Ark"]],["Noah's Ark",2,["Ark"]],
+  ["Sling",3,["David's sling"]],["Staff",2,["Moses' staff","Rod"]],
+  ["Manna",3,[]],["Ten Commandments tablets",4,["Stone tablets"]],
+  ["Burning bush",3,[]],["Goliath's sword",11,[]],["Potter's wheel",14,[]],
+  ["Alabaster jar",8,["Alabaster box"]],["Shroud",9,["Burial cloth"]],
+  ["Crown of thorns",3,[]],["Fish",1,[]],["Loaves",1,["Bread"]],
+  ["Oil lamp",4,["Lamp"]],["Trumpet",2,["Shofar"]],[" censer",24,["Incense burner"]],
+  ["Urim and Thummim",45,[]],["Ephod",22,[]],["Slingstone",15,["Stone"]]
+ ]},
+ {category:"Biblical Animals",prompt:"Name an animal mentioned in the Bible.",answers:[
+  ["Dove",2,[]],["Lamb",2,["Sheep"]],["Lion",2,[]],["Serpent",2,["Snake"]],
+  ["Donkey",2,["Ass"]],["Camel",3,[]],["Eagle",3,[]],["Raven",4,[]],
+  ["Fish",1,[]],["Whale",3,["Great fish"]],["Locust",4,[]],["Frog",3,[]],
+  ["Ox",3,["Bull"]],["Horse",2,[]],["Bear",4,[]],["Fox",5,[]],
+  ["Leviathan",10,[]],["Behemoth",12,[]],["Badger",14,[]],["Hyrax",21,["Rock badger"]],
+  ["Pelican",16,[]],["Ostrich",9,[]],["Stork",11,[]],["Vulture",7,[]]
+ ]},
+ {category:"Prophets",prompt:"Name a prophet in the Bible.",answers:[
+  ["Isaiah",2,[]],["Jeremiah",3,[]],["Ezekiel",4,[]],["Daniel",2,[]],
+  ["Elijah",2,["Elias"]],["Elisha",3,["Eliseus"]],["Samuel",2,[]],
+  ["Nathan",3,[]],["Moses",2,[]],["Aaron",3,[]],["Jonah",2,["Jonas"]],
+  ["Hosea",5,[]],["Joel",5,[]],["Amos",4,[]],["Obadiah",8,[]],
+  ["Micah",4,[]],["Nahum",9,[]],["Habakkuk",12,[]],["Zephaniah",11,[]],
+  ["Haggai",10,[]],["Zechariah",3,[]],["Malachi",4,[]],
+  ["Deborah",7,[]],["Huldah",15,[]],["Agabus",17,[]],
+  ["John the Baptist",2,[]],["Anna",4,["Prophetess Anna"]]
+ ]},
+ {category:"Biblical Mountains",prompt:"Name a mountain mentioned in the Bible.",answers:[
+  ["Mount Sinai",2,["Sinai","Horeb"]],["Mount Ararat",4,["Ararat"]],
+  ["Mount Nebo",5,["Nebo"]],["Mount Carmel",3,["Carmel"]],
+  ["Mount Zion",2,["Zion"]],["Mount of Olives",2,[]],
+  ["Mount Moriah",5,["Moriah"]],["Mount Hermon",6,[]],
+  ["Mount Gerizim",8,[]],["Mount Ebal",9,[]],["Mount Tabor",7,[]],
+  ["Mount Gilboa",10,[]],["Mount Seir",11,[]],["Mount Hor",12,[]],
+  ["Mount Pisgah",13,[]],["Mount Bashan",14,[]]
+ ]},
+ {category:"Biblical Festivals",prompt:"Name a biblical feast or festival.",answers:[
+  ["Passover",2,["Pesach"]],["Feast of Unleavened Bread",3,[]],
+  ["Feast of Weeks",4,["Shavuot","Pentecost"]],["Feast of Tabernacles",3,["Sukkot","Feast of Booths"]],
+  ["Day of Atonement",3,["Yom Kippur"]],["Feast of Trumpets",5,["Rosh Hashanah"]],
+  ["Purim",5,[]],["Dedication",7,["Hanukkah","Feast of Dedication"]],
+  ["Firstfruits",6,["Feast of Firstfruits"]],["Sabbath",1,[]]
+ ]},
+ {category:"Biblical Terms",prompt:"Name a biblical word, title, or religious term.",answers:[
+  ["Covenant",2,[]],["Gospel",2,["Good News"]],["Messiah",2,["Christ","Anointed One"]],
+  ["Disciple",2,[]],["Apostle",2,[]],["Pharisee",3,[]],["Sadducee",5,[]],
+  ["Scribe",3,[]],["Gentile",3,[]],["Samaritan",3,[]],["Tithe",3,[]],
+  ["Tabernacle",3,[]],["Sanctuary",3,[]],["Atonement",2,[]],["Redemption",2,[]],
+  ["Justification",5,[]],["Sanctification",6,[]],["Parousia",20,["Second Coming"]],
+  ["Shekinah",16,[]],["Selah",7,[]],["Hosanna",3,[]],["Hallelujah",2,["Alleluia"]],
+  ["Amen",1,[]],["Maranatha",12,[]],["Ebenezer",8,[]],["Immanuel",3,["Emmanuel"]],
+  ["Mammon",8,[]],["Gehenna",11,[]],["Abba",4,[]],["Shalom",2,[]]
+ ]},
+ {category:"Biblical Dreams and Visions",prompt:"Name a dream or vision in the Bible.",answers:[
+  ["Jacob's ladder",3,["Jacob's dream"]],["Joseph's dreams",2,[]],
+  ["Pharaoh's dreams",3,[]],["Nebuchadnezzar's statue",4,["Dream of the statue"]],
+  ["Daniel's beasts",6,["Four beasts vision"]],["Ezekiel's wheels",5,["Wheel within a wheel"]],
+  ["Valley of dry bones",3,[]],["Peter's sheet vision",8,["Sheet from heaven"]],
+  ["Paul's Macedonian vision",9,[]],["John's Revelation vision",2,["Revelation"]]
+ ]}
+];
+
+const $ = id => document.getElementById(id);
+let mode="practice", difficulty=0, questions=[], round=0, playerScore=0, cpuScore=0;
+let timerInterval=null, seconds=15, soundOn=true, playerAnswer=null, cpuAnswer=null, cpuTimer=null, history=[];
+const levels=[
+ {name:"Shepherd",delay:8500,accuracy:.40,rare:.05},
+ {name:"Prophet",delay:6000,accuracy:.65,rare:.22},
+ {name:"Apostle",delay:3800,accuracy:.85,rare:.50},
+ {name:"Angel",delay:1800,accuracy:.99,rare:.92}
+];
+
+function showOnly(id){
+ ["home","cpuSetup","how","game","reveal","results"].forEach(x=>$(x).classList.add("hidden"));
+ $(id).classList.remove("hidden");
+}
+function showHome(){clearTimers();showOnly("home")}
+function showCPU(){showOnly("cpuSetup")}
+function showHow(){showOnly("how")}
+function toggleSound(){
+ soundOn=!soundOn;$("soundBtn").textContent="SOUND: "+(soundOn?"ON":"OFF");
+}
+function beep(freq=650,duration=.1){
+ if(!soundOn)return;
+ try{
+  const ctx=new(window.AudioContext||window.webkitAudioContext)();
+  const osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.frequency.value=freq;osc.connect(gain);gain.connect(ctx.destination);
+  gain.gain.setValueAtTime(.07,ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+duration);
+  osc.start();osc.stop(ctx.currentTime+duration);
+ }catch(e){}
+}
+function normalize(s){
+ return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+ .replace(/&/g," and ").replace(/['’]/g,"")
+ .replace(/\b(the|book of|river|mount|saint|st)\b/g," ")
+ .replace(/[^a-z0-9]/g,"").trim();
+}
+function distance(a,b){
+ const dp=Array.from({length:a.length+1},(_,i)=>[i]);
+ for(let j=0;j<=b.length;j++)dp[0][j]=j;
+ for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)
+  dp[i][j]=Math.min(dp[i-1][j]+1,dp[i][j-1]+1,dp[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+ return dp[a.length][b.length];
+}
+function matchAnswer(input,q){
+ const value=normalize(input);
+ if(!value)return null;
+ let best=null,bestDist=999;
+ for(const a of q.answers){
+  const variants=[a[0],...(a[2]||[])];
+  for(const variant of variants){
+   const n=normalize(variant),d=distance(value,n);
+   if(value===n)return a;
+   if(d<bestDist){bestDist=d;best=a}
+  }
+ }
+ const maxLen=Math.max(value.length,normalize(best?.[0]||"").length);
+ return best && bestDist<=Math.max(1,Math.floor(maxLen*.16)) ? best:null;
+}
+function shuffled(arr){
+ const a=[...arr];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;
+}
+function seededRandom(seed){
+ let x=seed>>>0;return()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296}
+}
+function startGame(which,level=0){
+ mode=which;difficulty=level;round=0;playerScore=0;cpuScore=0;history=[];
+ let pool=which==="daily"?[...BANK]:shuffled(BANK);
+ if(which==="daily"){
+  const d=new Date(),seed=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+  const rand=seededRandom(seed),copy=[...BANK];
+  for(let i=copy.length-1;i>0;i--){let j=Math.floor(rand()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]]}
+  pool=copy;
+ }
+ questions=which==="practice"?shuffled(pool).slice(0,7):pool.slice(0,7);
+ $("modeLabel").textContent=which==="cpu"?"VS CPU · "+levels[level].name.toUpperCase():which.toUpperCase();
+ $("score").textContent="0";$("cpuScore").textContent="0";
+ showOnly("game");loadQuestion();
+}
+function clearTimers(){clearInterval(timerInterval);clearTimeout(cpuTimer)}
+function loadQuestion(){
+ clearTimers();playerAnswer=null;cpuAnswer=null;seconds=15;
+ const q=questions[round];
+ $("roundLabel").textContent=`QUESTION ${round+1} / 7`;
+ $("category").textContent=q.category.toUpperCase();
+ $("prompt").textContent=q.prompt;
+ $("hint").textContent=mode==="cpu"?"Your opponent is thinking...":"Enter one answer below.";
+ $("answer").value="";$("error").textContent="";
+ $("progress").style.width=(round/7*100)+"%";
+ $("timer").textContent="15.0 SEC";
+ $("bestScore").textContent=Math.max(...q.answers.map(a=>a[1]));
+ $("answer").disabled=false;
+ $("answer").focus();
+ timerInterval=setInterval(()=>{
+  seconds=Math.max(0,seconds-.1);
+  $("timer").textContent=seconds.toFixed(1)+" SEC";
+  if(seconds<=0)finishQuestion();
+ },100);
+ if(mode==="cpu"){
+  const lev=levels[difficulty];
+  cpuTimer=setTimeout(()=>cpuPlay(q),lev.delay);
+ }
+}
+function submitAnswer(){
+ if(playerAnswer)return;
+ const q=questions[round],input=$("answer").value.trim();
+ const found=matchAnswer(input,q);
+ if(!found){
+  $("error").textContent="Not recognized — try another spelling or answer.";
+  $("answer").classList.remove("shake");void $("answer").offsetWidth;$("answer").classList.add("shake");
+  $("answer").focus();$("answer").select();beep(220,.12);return;
+ }
+ playerAnswer={answer:found[0],score:found[1]};
+ $("answer").disabled=true;$("error").textContent="Answer accepted.";
+ beep(820,.13);
+ if(mode!=="cpu")finishQuestion();
+ else if(cpuAnswer)finishQuestion();
+}
+function cpuPlay(q){
+ if(cpuAnswer)return;
+ const lev=levels[difficulty];
+ const sorted=[...q.answers].sort((a,b)=>b[1]-a[1]);
+ let pick;
+ if(Math.random()<lev.accuracy){
+  pick=sorted[Math.floor(Math.random()*Math.max(1,Math.ceil(sorted.length*lev.rare)))];
+ }else{
+  pick=q.answers[Math.floor(Math.random()*q.answers.length)];
+ }
+ cpuAnswer={answer:pick[0],score:pick[1]};
+ $("hint").textContent="Your opponent has answered.";
+ if(playerAnswer)finishQuestion();
+}
+function finishQuestion(){
+ if($("game").classList.contains("hidden"))return;
+ clearTimers();
+ const q=questions[round];
+ const best=[...q.answers].sort((a,b)=>b[1]-a[1])[0];
+ if(!playerAnswer)playerAnswer={answer:"No answer",score:0};
+ if(mode==="cpu"&&!cpuAnswer)cpuAnswer={answer:"No answer",score:0};
+ playerScore+=playerAnswer.score;
+ if(cpuAnswer)cpuScore+=cpuAnswer.score;
+ $("score").textContent=playerScore;$("cpuScore").textContent=cpuScore;
+ $("bestAnswer").textContent=best[0];
+ $("bestDescription").textContent=`Rarity score: ${best[1]} / 99 — the highest-scoring answer in this question.`;
+ $("yourPoints").textContent=playerAnswer.score;
+ $("opponentPoints").textContent=cpuAnswer?cpuAnswer.score:"—";
+ $("maxPoints").textContent=best[1];
+ $("yourAnswerText").textContent="Your answer: "+playerAnswer.answer+" · "+playerAnswer.score+" points";
+ $("cpuAnswerText").textContent=cpuAnswer?"CPU answer: "+cpuAnswer.answer+" · "+cpuAnswer.score+" points":"";
+ $("answerList").innerHTML="";
+ [...q.answers].sort((a,b)=>b[1]-a[1]).forEach(a=>{
+  const chip=document.createElement("span");chip.className="answer-chip";
+  chip.textContent=a[0]+" ";
+  const b=document.createElement("b");b.textContent=a[1];chip.appendChild(b);
+  $("answerList").appendChild(chip);
+ });
+ $("revealTitle").textContent=mode==="cpu"?"The round is over.":"Here's what you could have answered.";
+ $("nextBtn").textContent=round===6?"VIEW FINAL RESULTS":"NEXT QUESTION";
+ history.push({question:q.prompt,your:playerAnswer,cpu:cpuAnswer,best});
+ showOnly("reveal");beep(560,.18);
+}
+function nextQuestion(){
+ round++;
+ if(round>=7){showResults();return}
+ showOnly("game");loadQuestion();
+}
+function showResults(){
+ clearTimers();showOnly("results");
+ $("finalScore").textContent=playerScore;
+ $("finalPlayer").textContent=playerScore;
+ $("finalCPU").textContent=mode==="cpu"?cpuScore:"—";
+ $("resultTitle").textContent=mode==="cpu"?(playerScore>cpuScore?"Victory.":playerScore===cpuScore?"A tie.":"The CPU wins."):"Challenge complete.";
+ $("winnerText").textContent=mode==="cpu"?(playerScore>cpuScore?"You defeated "+levels[difficulty].name+".":playerScore===cpuScore?"You tied with "+levels[difficulty].name+".":levels[difficulty].name+" defeated you."): "You completed all seven questions.";
+ $("breakdown").innerHTML="";
+ history.forEach((h,i)=>{
+  const p=document.createElement("p");
+  p.textContent=`${i+1}. ${h.question} — You: ${h.your.answer} (${h.your.score}) · Best: ${h.best[0]} (${h.best[1]})`;
+  $("breakdown").appendChild(p);
+ });
+}
+$("answer").addEventListener("keydown",e=>{if(e.key==="Enter")submitAnswer()});
+</script>
 </body>
 </html>
