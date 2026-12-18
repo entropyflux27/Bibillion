@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 const ROUND_SECONDS = 15, ROUND_SIZE = 7;
 // After deploying your Cloudflare Worker, paste its URL below.
 // Example: https://bibillion-ai.YOUR-SUBDOMAIN.workers.dev
-const AI_ENDPOINT = "PASTE_CLOUDFLARE_WORKER_URL_HERE";
+const AI_ENDPOINT = "https://bibillion-ai.entropy-flux27.workers.dev";
 let mode = "daily", set = [], round = [], index = 0, score = 0;
 let timer = null, startedAt = 0, remaining = ROUND_SECONDS, locked = false, muted = false, audio = null;
 let dailyKey = dateKey();
