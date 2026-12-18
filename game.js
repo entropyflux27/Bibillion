@@ -1,10 +1,10 @@
-/* BI-BILLION game engine — vanilla JS, no dependencies */
+/* BIBILLION game engine — vanilla JS, no dependencies */
 "use strict";
 const $ = id => document.getElementById(id);
 const ROUND_SECONDS = 15, ROUND_SIZE = 7;
 // After deploying your Cloudflare Worker, paste its URL below.
 // Example: https://bibillion-ai.YOUR-SUBDOMAIN.workers.dev
-const AI_ENDPOINT = "https://bibillion-ai.entropy-flux27.workers.dev/";
+const AI_ENDPOINT = "PASTE_CLOUDFLARE_WORKER_URL_HERE";
 let mode = "daily", set = [], round = [], index = 0, score = 0;
 let timer = null, startedAt = 0, remaining = ROUND_SECONDS, locked = false, muted = false, audio = null;
 let dailyKey = dateKey();
@@ -47,13 +47,13 @@ function matchAnswer(question,raw){
  }
  return best&&!tied?best:null;
 }
-function tier(n){if(n>=90)return"BI-BILLION!";if(n>=70)return"RARE";if(n>=35)return"UNCOMMON";return n>0?"COMMON":"NO SCORE";}
-function message(n){if(n>=90)return"A remarkable deep cut. You found one of the rarest answers.";if(n>=70)return"An uncommon answer. Excellent biblical recall.";if(n>=35)return"Not the first answer most people think of. Nicely done.";if(n>0)return"A familiar answer, but it counts.";return"No score this round.";}
+function tier(n){if(n>=90)return"BIBILLION!";if(n>=70)return"RARE";if(n>=35)return"UNCOMMON";return n>=10?"COMMON":"NO SCORE";}
+function message(n){if(n>=90)return"A remarkable deep cut. You found one of the rarest answers.";if(n>=70)return"An uncommon answer. Excellent biblical recall.";if(n>=35)return"Not the first answer most people think of. Nicely done.";if(n>=10)return"A familiar answer, but it counts.";return"No score this round.";}
 function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));$(id).classList.add("active");window.scrollTo({top:0,behavior:"smooth"});}
 function sound(kind){if(muted)return;try{audio ||= new(window.AudioContext||window.webkitAudioContext)();if(audio.state==="suspended")audio.resume();const osc=audio.createOscillator(),gain=audio.createGain();osc.connect(gain);gain.connect(audio.destination);const now=audio.currentTime;osc.type="sine";osc.frequency.setValueAtTime(kind==="good"?660:kind==="rare"?880:260,now);osc.frequency.exponentialRampToValueAtTime(kind==="bad"?180:kind==="rare"?1320:990,now+.16);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.08,now+.015);gain.gain.exponentialRampToValueAtTime(.0001,now+.22);osc.start(now);osc.stop(now+.23);}catch(e){/* Audio is an optional enhancement. */}}
 function start(){
  dailyKey=dateKey();set=makeSet();round=[];index=0;score=0;
- $("live-score").textContent="000";$("mode-label").textContent=mode==="daily"?"DAILY CHALLENGE":"UNLIMITED PRACTICE";
+ $("live-score").textContent="0";$("mode-label").textContent=mode==="daily"?"DAILY CHALLENGE":"UNLIMITED PRACTICE";
  show("game-screen");loadQuestion();
 }
 function loadQuestion(){
@@ -96,7 +96,7 @@ async function verifyWithAI(question, raw){
   if(!data.accepted)return null;
   return {
    answer:data.answer||raw,
-   score:Number.isFinite(data.score)?data.score:35,
+   score:Number.isFinite(data.score)?Math.max(10,Math.min(100,data.score)):35,
    matchedBy:"ai"
   };
  } finally {clearTimeout(timeout);}
@@ -127,28 +127,28 @@ async function submitGuess(){
 }
 function finish(match,status){
  if(locked)return;locked=true;clearInterval(timer);
- const q=set[index],points=match?match.score:0;score+=points;
+ const q=set[index],points=match?Math.max(10,Math.min(100,Math.round(match.score))):0;score+=points;
  round.push({question:q,guess:$("answer-input").value.trim(),match,status,points});
- $("live-score").textContent=String(score).padStart(3,"0");
+ $("live-score").textContent=String(score);
  $("question-content").style.display="none";$("answer-form").style.display="none";
  $("round-result").classList.add("visible");$("round-result").classList.toggle("high",points>=90);
- $("result-status").textContent=status;$("round-score").textContent=String(points).padStart(2,"0");
+ $("result-status").textContent=status;$("round-score").textContent=String(points);
  $("result-tier").textContent=tier(points);$("result-message").textContent=message(points);
  $("correct-answer").textContent=match?`Accepted: ${esc(match.answer)}${match.matchedBy==="fuzzy"?" · spelling corrected":match.matchedBy==="ai"?" · AI verified":""}`:"No accepted answer this round.";
  const rarest=[...q.answers].sort((a,b)=>b.score-a.score)[0];
- $("best-possible").innerHTML=`Best possible answer<strong>${esc(rarest.answer)} · ${rarest.score} points</strong>`;
+ $("best-possible").innerHTML=`Best possible answer<strong>${esc(rarest.answer)} · ${rarest.score}/100 points</strong>`;
  $("next-button").innerHTML=index===ROUND_SIZE-1?"View final breakdown <span>→</span>":"Next prompt <span>→</span>";
  sound(points>=90?"rare":match?"good":"bad");
 }
-function finalRank(n){if(n>=630)return"BI-BILLION!";if(n>=490)return"RARE";if(n>=245)return"UNCOMMON";return"COMMON";}
+function finalRank(n){if(n>=630)return"BIBILLION!";if(n>=490)return"RARE";if(n>=245)return"UNCOMMON";return"COMMON";}
 function renderResults(){
  show("results-screen");$("share-date").textContent=mode==="daily"?prettyDate(dailyKey):"PRACTICE MODE";
- $("final-score").textContent=String(score).padStart(3,"0");$("final-tier").textContent=finalRank(score);
- $("share-grid").innerHTML=round.map((r,i)=>`<div><b>${String(r.points).padStart(2,"0")}</b><span>ROUND ${i+1}</span></div>`).join("");
+ $("final-score").textContent=String(score);$("final-tier").textContent=finalRank(score);
+ $("share-grid").innerHTML=round.map((r,i)=>`<div><b>${String(r.points)}</b><span>ROUND ${i+1}</span></div>`).join("");
  $("answer-review").innerHTML=round.map((r,i)=>{
   const rarest=[...r.question.answers].sort((a,b)=>b.score-a.score)[0];
   const accepted=r.match?`${esc(r.match.answer)} — ${r.points} pts (${tier(r.points)})${r.match.matchedBy==="ai"?" · AI verified":""}`:"No accepted answer — 0 pts";
-  return `<div class="review-row"><div><div class="review-prompt">${i+1}. ${esc(r.question.prompt)}</div><div class="review-answer">Your answer: ${accepted}<br>Rarest possible: ${esc(rarest.answer)} — ${rarest.score} pts</div></div><div class="review-score">${String(r.points).padStart(2,"0")}<small>RARITY</small></div></div>`;
+  return `<div class="review-row"><div><div class="review-prompt">${i+1}. ${esc(r.question.prompt)}</div><div class="review-answer">Your answer: ${accepted}<br>Rarest possible: ${esc(rarest.answer)} — ${rarest.score}/100 pts</div></div><div class="review-score">${String(r.points)}<small>OF 100</small></div></div>`;
  }).join("");
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -160,7 +160,7 @@ $("next-button").addEventListener("click",()=>{if(!locked)return;if(++index>=ROU
 $("mute-button").addEventListener("click",()=>{muted=!muted;$("mute-button").textContent=muted?"Sound: Off":"Sound: On";$("mute-button").setAttribute("aria-pressed",String(muted));if(!muted)sound("good");});
 $("copy-button").addEventListener("click",async()=>{
  const blocks=round.map(r=>r.points>=90?"🟨":r.points>=70?"🟩":r.points>=35?"🟫":r.points>0?"⬜":"⬛").join("");
- const share=`📖 BI-BILLION — ${mode==="daily"?"DAILY CHALLENGE":"PRACTICE"}\n${prettyDate(dailyKey)}\n🏆 ${score}/700 · ${finalRank(score)}\n${blocks}\nCan you beat my biblical obscurity?`;
+ const share=`📖 BIBILLION — ${mode==="daily"?"DAILY CHALLENGE":"PRACTICE"}\n${prettyDate(dailyKey)}\n🏆 ${score}/700 · ${finalRank(score)}\n${blocks}\nCan you beat my biblical obscurity?`;
  try{if(navigator.clipboard&&isSecureContext)await navigator.clipboard.writeText(share);else{const t=document.createElement("textarea");t.value=share;document.body.append(t);t.select();if(!document.execCommand("copy"))throw Error();t.remove();}$("copy-feedback").textContent="Results copied."; }
  catch{$("copy-feedback").textContent="Clipboard unavailable here. Try HTTPS or localhost.";}
 });

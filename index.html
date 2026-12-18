@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#FAF6F0">
-<meta name="description" content="A biblical knowledge challenge. Test your knowledge with Bi-billion.">
-<title>Bi-billion — Biblical Knowledge Challenge</title>
+<meta name="description" content="A biblical knowledge challenge. Test your knowledge with Bibillion.">
+<title>Bibillion — Biblical Knowledge Challenge</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231E1E1E'/%3E%3Cpath d='M50 13v74M29 31h42M29 69h42' stroke='%23C59B27' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,21 +16,21 @@
 </head>
 <body>
 <header class="topbar">
- <a class="brand" href="#" aria-label="Bi-billion home">Bi<span>·</span>billion</a>
+ <a class="brand" href="#" aria-label="Bibillion home">Bibillion</a>
  <div class="top-meta"><span>BIBLICAL KNOWLEDGE CHALLENGE</span><time id="today-date"></time></div>
 </header>
 <main class="app-shell">
  <section class="screen active" id="home-screen">
   <div class="eyebrow"><i></i> A biblical knowledge challenge</div>
   <h1 class="hero-title">How well do<br>you know the <em>Bible?</em></h1>
-  <p class="intro">Seven questions. Fifteen seconds each. Find the answers most people overlook.</p>
+  <p class="intro">700 possible prompts. Seven per round. Every accepted answer earns 10–100 points based on rarity; each question is worth up to 100.</p>
   <div class="mode-panel">
    <div class="mode-heading"><span>CHOOSE YOUR CHALLENGE</span></div>
    <div class="mode-options">
     <button class="mode-option selected" type="button" data-mode="daily"><i></i><strong>Daily challenge</strong><span>One shared set of seven questions each day.</span></button>
     <button class="mode-option" type="button" data-mode="practice"><i></i><strong>Practice</strong><span>Random questions. Play as often as you like.</span></button>
    </div>
-   <div class="stats-strip"><div><strong>07</strong><span>QUESTIONS</span></div><i></i><div><strong>15</strong><span>SECONDS</span></div><i></i><div><strong>99</strong><span>MAX RARITY</span></div></div>
+   <div class="stats-strip"><div><strong>07</strong><span>QUESTIONS</span></div><i></i><div><strong>15</strong><span>SECONDS</span></div><i></i><div><strong>100</strong><span>PER QUESTION</span></div></div>
   </div>
   <button class="primary-button" id="start-button" type="button">Begin challenge <span>→</span></button>
   <div class="home-bottom"><span>Answers checked locally first, with optional AI verification.</span><button class="mute-button" id="mute-button" type="button" aria-pressed="false">Sound: On</button></div>
@@ -59,7 +59,7 @@
   </form>
   <div class="round-result" id="round-result">
    <div class="result-status" id="result-status">ANSWER ACCEPTED</div>
-   <div class="result-score"><strong id="round-score">00</strong><span>RARITY POINTS</span></div>
+   <div class="result-score"><strong id="round-score">00</strong><span>POINTS / 100</span></div>
    <div class="result-tier" id="result-tier">COMMON</div>
    <p class="result-message" id="result-message"></p>
    <p class="correct-answer" id="correct-answer"></p>
@@ -72,13 +72,13 @@
   <div class="eyebrow"><i></i> Challenge complete</div>
   <h1 class="results-title">Your biblical<br><em>knowledge.</em></h1>
   <div class="final-card">
-   <div class="card-top"><b id="share-date">DAILY CHALLENGE</b><span>BI·BILLION</span></div>
+   <div class="card-top"><b id="share-date">DAILY CHALLENGE</b><span>BIBILLION</span></div>
    <div class="final-score"><strong id="final-score">000</strong><span>/ 700</span></div>
    <div class="final-tier" id="final-tier">COMMON</div>
    <div class="share-grid" id="share-grid"></div>
-   <div class="card-bottom"><b>TEST YOUR BIBLICAL KNOWLEDGE</b><span>SEVEN QUESTIONS · ONE SCORE</span></div>
+   <div class="card-bottom"><b>TEST YOUR BIBLICAL KNOWLEDGE</b><span>SEVEN QUESTIONS · 100 POINTS EACH</span></div>
   </div>
-  <div class="breakdown-head"><span>ANSWER REVIEW</span><span>YOUR RARITY</span></div>
+  <div class="breakdown-head"><span>ANSWER REVIEW</span><span>YOUR SCORE</span></div>
   <div class="answer-review" id="answer-review"></div>
   <p class="copy-feedback" id="copy-feedback" aria-live="polite"></p>
   <button class="primary-button" id="copy-button" type="button">Copy results <span>↗</span></button>
@@ -86,6 +86,6 @@
   <button class="text-button" id="home-button" type="button">Return home</button>
  </section>
 </main>
-<footer class="site-footer"><span>BI·BILLION</span><span>A BIBLICAL KNOWLEDGE CHALLENGE</span></footer>
+<footer class="site-footer"><span>BIBILLION</span><span>A BIBLICAL KNOWLEDGE CHALLENGE</span></footer>
 </body>
 </html>

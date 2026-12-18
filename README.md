@@ -1,4 +1,4 @@
-# Bi-billion + Gemini AI
+# Bibillion + Gemini AI
 
 ## Files
 - `index.html`, `style.css`, `game.js`, `questions.js`: GitHub Pages game.
@@ -30,3 +30,10 @@ with the Worker URL. Commit all four site files to your GitHub Pages repository.
 - Never paste the Gemini key into `game.js`, `index.html`, GitHub, or a public chat.
 - CORS is not authentication. A public Worker URL can still be called outside your website. Add a Cloudflare rate-limiting rule for the Worker and monitor your Gemini usage/quota in Google AI Studio to reduce abuse.
 - Gemini free-tier quotas and model availability can change.
+
+## Expanded prompt bank and scoring
+- `questions.js` contains 700 distinct prompt entries and approximately 10,700 curated answer entries. Some prompts deliberately use alternate phrasings of a topic, so the pool is larger while answer validation remains consistent.
+- Every accepted answer in the curated bank is scored from 10 to 100 points. Common answers start at 10; no accepted answer is worth less than 10. Blank or incorrect answers earn 0.
+- Each question is worth up to 100 points. A seven-question round is scored out of 700.
+- The answer bank covers biblical people, places, events, books, feasts, objects, animals, plants, languages, Hebrew and Greek terms, theology, doctrine, church life, biblical studies, creeds, and related historical concepts.
+- This is a large curated bank, not a claim to contain every term ever used in every Bible translation or theological tradition. Gemini acts as a fallback for valid answers that are missing from the bank; answers missing from the curated bank receive a provisional 35 points rather than an invented rarity score.
